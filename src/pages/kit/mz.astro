@@ -36,13 +36,15 @@ import '../../mz/mz.css';
 
   .mz-demo { margin-top: 1.25rem; }
   .mz-demo__stage { max-width: 30rem; margin: 0 auto; }
-  .mz-demo__mz { width: min(17rem, 72%); margin: -0.5rem auto 0; }
+  .mz-demo__mz { width: min(20rem, 88%); margin: -0.5rem auto 0; }
   .mz-demo__says { min-height: 5.5rem; display: grid; place-items: center; text-align: center; margin-top: -0.75rem; position: relative; }
   .mz-demo__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0.75rem; margin-top: 1rem; }
 
-  .faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 45%), 1fr)); gap: 1.5rem 1rem; }
+  .faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 45%), 1fr)); gap: 1.5rem 1rem; }
   @media (min-width: 48rem) { .faces { grid-template-columns: repeat(3, 1fr); gap: 2.5rem 2rem; } }
   .faces li { display: grid; justify-items: center; align-content: start; }
+  @media (max-width: 47.99rem) { .faces li:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.5rem); } }
+  .faces + p { margin-top: 2.5rem; }
   .faces .paper--card { width: 100%; padding: 1rem 8% 0.9rem; }
   .faces .paper--chip { margin-top: -2.2rem; font-size: clamp(1.05rem, 4.6vw, 1.8rem); }
 </style>

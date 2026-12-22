@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-for (const path of ['/', '/kit']) {
+for (const path of ['/', '/kit', '/kit/mz']) {
   test(`${path} is clean: no errors, no sideways scroll, accessible`, async ({ page }) => {
     const problems: string[] = [];
     page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
@@ -32,11 +32,4 @@ test('Calm mode works by keyboard, stops movement and is remembered', async ({ p
   await expect(calm).toHaveCSS('transition-duration', '0s');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Calm mode: on' })).toBeVisible();
-});
-
-test('save pictures', async ({ page }, info) => {
-  for (const [path, name] of [['/', 'home'], ['/kit', 'kit']] as const) {
-    await page.goto(path, { waitUntil: 'networkidle' });
-    await page.screenshot({ path: `progress/step-01/${name}-${info.project.name}.jpg`, type: 'jpeg', quality: 72, fullPage: true, scale: 'css' });
-  }
 });

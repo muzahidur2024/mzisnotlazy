@@ -6,7 +6,7 @@ Each night's session does the **first unticked line**, from top to bottom. Tick 
 
 - [x] **Step 1. Foundations.** Project set up, colours, fonts, paper pieces: torn chip, sticker, button, sheet, paper background. A `/kit` page shows them all.
   - Done when: build and tests pass, and `/kit` sits next to the stills without looking like a different brand.
-- [ ] **Step 2. Live MZ.** One MZ component: 9 named moods, blinking, breathing, eyes and thread that follow pointer or touch, tap reactions, sitting and standing. Calm mode holds him still but keeps his moods.
+- [x] **Step 2. Live MZ.** One MZ component: 9 named moods, blinking, breathing, eyes and thread that follow pointer or touch, tap reactions, sitting and standing. Calm mode holds him still but keeps his moods.
   - Done when: all 9 moods match `reference/look/emotions-en.png`, and he stays smooth with a 4x slowed CPU.
 - [ ] **Step 3. The room.** MZ's messy bedroom in paper layers with gentle depth, day and night by local time, every object in the PLAN map labelled and opening its place with a fold or tear. Places not yet built show a friendly paper "not yet" note. Bottom menu, Calm mode, sound switch.
   - Done when: a phone user can reach every place by tapping, by keyboard and from the menu, and first view is under 2 MB.

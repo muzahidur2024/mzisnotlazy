@@ -7,7 +7,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:smooth": "SMOOTH=1 playwright test smooth --workers=1"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
