@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Sticker Buddy, loud brain</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@700;800&family=Grandstander:wght@800;900&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#F2E8D9;overflow:hidden}#v{display:block;width:100vw;height:100vh}text{font-family:"Grandstander","Baloo Da 2",sans-serif;font-weight:800}</style>
+</head><body>
+<svg id="v" viewBox="0 0 360 640"><defs><g id="filters"></g><radialGradient id="glow"><stop offset="0" stop-color="#6FF0E2" stop-opacity=".6"/><stop offset="1" stop-color="#6FF0E2" stop-opacity="0"/></radialGradient></defs><g id="stage"></g></svg>
+<script>
+// 21 seconds. ?lang=bn for Bangla, ?view=faces for the emotion sheet. seek(seconds) draws any moment.
+const C={ink:'#1B1340',cream:'#FBF3E4',page:'#F2E8D9',pink:'#EE2C6E',gold:'#FBB41A',aqua:'#0FA892',purple:'#5B2EB2',white:'#FFFDF6',skin:'#D88C45',hair:'#211848',jean:'#2F2560',night:'#34246E',floor:'#211650'};
+const QS=new URLSearchParams(location.search),LANG=QS.get('lang')||'en',BN=LANG==='bn';
+const S={en:{t1:[['The room','cream'],['is quiet.','aqua']],t2:[['My brain','gold'],['is not.','pink']],t3:[['You’re not','purple']],t4:[['the only one.','gold']],
+  th:['why didn’t I reply?','it’s too late now','are they angry?','just START','am I lazy?','I’ll do it tomorrow','what’s wrong with me?','I ruined it'],ask:'You ok?',real:'not really',fake:'yeah, just tired',
+  faces:['Zoned out','Overwhelmed','“I’m fine”','Guilty','Shut down','Hurt','Hyperfocused','Restless','Understood'],title:'How it feels inside'},
+ bn:{t1:[['ঘরটা','cream'],['চুপচাপ','aqua']],t2:[['মাথাটা','gold'],['না','pink']],t3:[['তুমি','purple']],t4:[['একা নও','gold']],
+  th:['রিপ্লাই দিইনি কেন?','এখন অনেক দেরি','ওরা কি রাগ করেছে?','শুরু কর!','আমি কি অলস?','কালকে করব','আমার সমস্যা কী?','সব নষ্ট করলাম'],ask:'ঠিক আছিস?',real:'না, ঠিক নেই',fake:'হ্যাঁ, একটু টায়ার্ড',
+  faces:['হারিয়ে গেছি','আর পারছি না','“আমি ঠিক আছি”','আমারই দোষ','মাথা বন্ধ','কষ্ট লাগল','ডুবে আছি','অস্থির','কেউ বুঝল'],title:'ভেতরে যেমন লাগে'}}[LANG];
+const POS=[[98,216],[258,224],[92,278],[288,286],[66,336],[286,344],[180,196],[190,252]],TIN=[3.9,4.6,5.2,5.6,5.9,6.15,6.4,6.6],CC=['cream','cream','pink','gold','cream','aqua','cream','purple'];
+const LOUD=3.5,PANIC=5.2,HOT=6.7,MSG=8,SENT=11.9,DARK=12.9,ZOOM=16;
+
+const P=(s,o={})=>`<g class="pc" data-r="${o.rim??2}" data-t="${o.tear??4}" data-s="${o.sh??2.5}" data-f="${o.f??4}" ${o.box?`data-b="${o.box}"`:''}>${s}</g>`;
+const R=(x,y,w,h,f,o)=>P(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`,o);
+const D=(d,f,o)=>P(`<path d="${d}" fill="${f}"/>`,o);
+const G=(id,s)=>`<g id="${id}">${s}</g>`;
+const at=(x,y,s,c,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${c}</g>`;
+const T=(x,y,z,s,f)=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" text-anchor="middle">${s}</text>`;
+const mc=document.createElement('canvas').getContext('2d');
+const mw=(s,z)=>{mc.font=`800 ${z}px "Grandstander","Baloo Da 2"`;return mc.measureText(s).width};
+const I=(d,f='none',w=3)=>`<path d="${d}" fill="${f}" stroke="${C.ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const shade=(h,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');
+let filt=[];const CW=[];
+function tear(){
+  let out='';
+  document.querySelectorAll('.pc').forEach((g,i)=>{
+    const q=g.dataset.b?.split(',').map(Number),b=q?{x:q[0],y:q[1],width:q[2],height:q[3]}:g.getBBox(),r=+g.dataset.r,t=+g.dataset.t,s=+g.dataset.s,p=q?0:24;
+    out+=`<filter id="t${i}" filterUnits="userSpaceOnUse" x="${b.x-p}" y="${b.y-p}" width="${b.width+2*p}" height="${b.height+2*p}" color-interpolation-filters="sRGB">
+    <feTurbulence class="b" data-i="${i}" type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="${i}" result="n1"/>
+    <feTurbulence class="b" data-i="${i+300}" type="fractalNoise" baseFrequency=".08" numOctaves="3" seed="${i+300}" result="n2"/>
+    <feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d0"/><feGaussianBlur in="d0" stdDeviation="${r*.45}" result="d1"/>
+    <feComponentTransfer in="d1" result="d"><feFuncA type="linear" slope="9" intercept="-3.4"/></feComponentTransfer>
+    <feDisplacementMap in="d" in2="n2" scale="${t}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+    <feFlood flood-color="${C.white}"/><feComposite operator="in" in2="dr" result="rim"/>
+    <feDisplacementMap in="SourceGraphic" in2="n1" scale="${g.dataset.f}" xChannelSelector="R" yChannelSelector="G" result="f"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="${i}" result="g"/>
+    <feDiffuseLighting in="g" surfaceScale=".3" diffuseConstant="1.13" lighting-color="#fff" result="lit"><feDistantLight azimuth="50" elevation="62"/></feDiffuseLighting>
+    <feMerge result="body"><feMergeNode in="rim"/><feMergeNode in="f"/></feMerge>
+    <feBlend in="body" in2="lit" mode="multiply" result="tex"/><feComposite in="tex" in2="body" operator="in" result="tex2"/>
+    <feGaussianBlur in="dr" stdDeviation="${s}"/><feOffset dx="${s*.5}" dy="${s}" result="bl"/>
+    <feFlood flood-color="#2a1a10" flood-opacity=".38"/><feComposite operator="in" in2="bl" result="sh"/>
+    <feMerge><feMergeNode in="sh"/><feMergeNode in="tex2"/></feMerge></filter>`;
+    g.setAttribute('filter',`url(#t${i})`);
+  });
+  document.getElementById('filters').innerHTML=out;filt=[...document.querySelectorAll('.b')];
+}
+
+
+const chips=[];
+function line(id,words,cy,z,t0,t1,soft,gapT=.45){
+  const pad=11,gap=4,ws=words.map(w=>mw(w[0],z)+pad*2),tot=ws.reduce((a,b)=>a+b,0)+gap*(words.length-1);let x=180-tot/2;
+  return words.map(([s,c],i)=>{const w=ws[i],cx=x+w/2;x+=w+gap;const k=id+i;
+    chips.push({k,cx,cy:cy+(i%2?3:-2),rot:[-2.5,2][i%2],t0:t0+i*gapT,t1,soft});
+    return G(k,P(`<path d="M${-w/2},${-z*.62} L${w/2-3},${-z*.72} L${w/2},${z*.64} L${-w/2+4},${z*.7}Z" fill="${C[c]}"/>`,{tear:5,rim:2.6})+T(0,z*(BN?.3:.36),z,s,FG[c]))}).join('');
+}
+const FG={cream:C.ink,gold:C.ink,aqua:'#fff',purple:'#fff',pink:'#fff'};
+
+/* ---------- the face: every emotion is eyes + brows + mouth + extras ---------- */
+let uid=0;
+function face(m,o={}){
+  const sk=o.skin||C.skin,skD=shade(sk,.84),k=o.k||0,px=o.px||0,py=o.py||0;
+  // lid: 0 open to 1 shut, tilt: outer corner droops, wet: tears held in the eye
+  const eye=(s,{rx=13,ry=14.5,dx=px,dy=py,pr=7.4,lid=0,tilt=0,low=0,wet=0}={})=>{const x=s*21,y=5,id='e'+(++uid),ly=y-ry+lid*2*ry;
+    return `<clipPath id="${id}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#${id})"><rect x="${x-20}" y="-20" width="40" height="50" fill="#fff"/>
+     <circle cx="${x+dx}" cy="${y+dy}" r="${pr}" fill="#130C2E"/><circle cx="${x+dx+pr*.35}" cy="${y+dy-pr*.42}" r="${pr*.33}" fill="#fff"/>
+     ${wet?`<circle cx="${x+dx-pr*.4}" cy="${y+dy+pr*.35}" r="${pr*.24}" fill="#fff"/><ellipse cx="${x}" cy="${y+ry+1+(k%2)*.7}" rx="${rx}" ry="${wet}" fill="#9BE1FA" opacity=".9"/>`:''}
+     ${low?`<rect x="${x-20}" y="${y+ry-low*2*ry}" width="40" height="40" fill="${skD}" stroke="${C.ink}" stroke-width="2.4"/>`:''}
+     ${lid?`<g transform="rotate(${s*tilt} ${x} ${ly})"><rect x="${x-24}" y="${ly-40}" width="48" height="40" fill="${skD}" stroke="${C.ink}" stroke-width="3"/></g>`:''}</g><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${C.ink}" stroke-width="2.2"/>`};
+  const eyes=q=>eye(-1,q)+eye(1,q);
+  const brow=(inn,out_,w=5.4,arch=3)=>[-1,1].map(s=>`<path d="M${s*10},${inn} Q${s*21},${(inn+out_)/2-arch} ${s*33},${out_}" fill="none" stroke="#130C2E" stroke-width="${w}" stroke-linecap="round"/>`).join('');
+  const bags=I('M-31,24 Q-22,29 -13,24 M13,24 Q22,29 31,24','none',1.8);
+  const flush=(op)=>`<ellipse cx="-31" cy="27" rx="12" ry="7" fill="${C.pink}" opacity="${op}"/><ellipse cx="31" cy="27" rx="12" ry="7" fill="${C.pink}" opacity="${op}"/>`;
+  const stream=(s,l)=>`<path d="M${s*27},19 Q${s*(31+k%2)},${19+l*.5} ${s*28},${19+l} Q${s*23},${23+l} ${s*19},${18+l} Q${s*(20-k%2)},${19+l*.5} ${s*18},20Z" fill="#A6E5FB" stroke="#4CA8D4" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const drop=(x,y,z=1)=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0,-7 Q7,3 0,7 Q-7,3 0,-7Z" fill="#A6E5FB" stroke="#4CA8D4" stroke-width="1.6"/>`;
+  const wob=k%2?'M-13,39 Q-8,32 -3,37 Q2,32 7,37 Q10,35 13,40':'M-13,38 Q-9,33 -4,36 Q1,33 6,38 Q10,34 13,38';
+  const wail=I(k%2?'M-18,45 Q-18,25 0,24 Q18,25 18,45 Q12,38 6,43 Q0,38 -6,43 Q-12,38 -18,45Z':'M-17,43 Q-17,25 0,24 Q17,25 17,43 Q11,39 5,42 Q0,39 -5,42 Q-11,39 -17,43Z','#4A1024',3)+I('M-10,27.5 Q0,24 10,27.5 L8,31.5 L-8,31.5Z','#fff',1.4);
+  const nose=I('M-1,13 Q7,18 1,22','none',2.6);
+  const F={
+   zone:()=>eye(-1,{lid:.36,dx:-1.5,dy:2,pr:6})+eye(1,{lid:.36,dx:2.5,dy:2,pr:6})+brow(-15,-13,5,1)+bags+I('M-5,37 Q0,34 6,37 Q4,42 0,42 Q-4,42 -5,37Z','#4A1024',2.4),
+   hope:()=>eyes({ry:15.5,wet:3})+brow(-23,-15)+I('M-7,37 Q0,35 7,37','none',3),
+   race:()=>eyes({rx:13.5,ry:15.5,pr:5.6})+brow(-19,-21,5.4,4)+bags+I(wob,'none',3)+drop(43,-6,.8),
+   panic:()=>eyes({rx:15,ry:17.5,pr:4.2,dx:px*.6+(k%2?.9:-.9),dy:py*.6})+brow(-27,-15,5.8,1)+flush(.35)+wail+drop(-45,-8,.9)+drop(46,2,.75),
+   squeeze:()=>brow(-25,-9,6.2,0)+I('M-33,-4 L-12,6 L-32,13 M33,-4 L12,6 L32,13','none',4.4)+flush(.5)+wail+drop(-37,17+(k%3)*3,.85)+drop(37,17+((k+1)%3)*3,.85),
+   look:()=>eyes({lid:.12,tilt:6,wet:2.5})+brow(-20,-13)+bags+I('M-6,37 L7,36','none',3),
+   mask:()=>eyes({lid:.2,tilt:10,low:.14,wet:4})+brow(-24,-12,5.6,2)+bags+I('M-15,31 Q0,44 15,31 M-18,29 L-14,33 M18,29 L14,33','none',3.2),
+   crack:()=>eyes({lid:.24,tilt:12,wet:7})+brow(-25,-11,5.6,1)+bags+flush(.25)+I(wob,'none',3.2),
+   cry:()=>eyes({lid:.42,tilt:14,dy:3,wet:7})+brow(-26,-9,5.8,1)+flush(.4)+stream(-1,o.l??24)+stream(1,(o.l??24)*.86)+I(k%2?'M-12,42 Q-8,32 0,32 Q8,32 12,42 Q6,38 0,40 Q-6,38 -12,42Z':'M-12,41 Q-8,31 0,31 Q8,31 12,41 Q6,38 0,39 Q-6,38 -12,41Z','#4A1024',2.8)+I('M-5,50 Q0,47 5,50','none',1.8),
+   guilt:()=>eyes({lid:.34,tilt:12,dx:-5,dy:5})+brow(-23,-11,5.4,1)+bags+I('M-10,39 Q-3,33 4,37 L10,36','none',3)+I('M-3,43 L4,43','none',1.8),
+   shut:()=>`<path d="M-46,-24 C-47,-6 -46,4 -43,14 Q0,2 43,14 C46,4 47,-6 46,-24Z" fill="#2B2466" opacity=".34"/>`+eyes({lid:.5,dy:3,dx:0,pr:5})+brow(-13,-13,5,0)+bags+I('M-9,38 L9,38','none',3)+I('M-34,-18 L-34,-8 M-27,-20 L-27,-11 M27,-20 L27,-11 M34,-18 L34,-8','none',1.8),
+   hurt:()=>eyes({rx:14,ry:16,pr:9,dy:1,dx:0,wet:7})+brow(-27,-14,5.4,1)+flush(.35)+I('M-9,40 Q0,30 9,40 Q0,36 -9,40Z','#4A1024',2.8)+drop(-33,25,.9),
+   focus:()=>eyes({rx:14.5,ry:16,pr:10.5,dx:0,dy:0})+brow(-18,-20,5.6,3)+I('M-13,33 Q0,40 14,31','none',3)+I('M3,37 Q4,48 11,45 Q15,41 12,33','#F0708A',2.6),
+   rest:()=>eye(-1,{rx:14,ry:16,dx:-5,dy:-3,pr:5.6})+eye(1,{rx:12.5,ry:13,dx:-4.5,dy:-2,pr:5.6})+brow(-24,-18,5.4,2)+bags+I('M-15,33 L15,33 L14,41 L-14,41Z','#fff',2.8)+I('M-7,33 L-7,41 M0,33 L0,41 M7,33 L7,41','none',1.8)+drop(44,-6,.8),
+   ok:()=>eyes({lid:.1,tilt:8,low:.1,wet:4})+brow(-24,-15,5.2,3)+flush(.3)+I('M-11,32 Q0,42 11,32','none',3.2)+drop(-34,24,.7)};
+  return nose+F[m]();
+}
+const BLINK=I('M-33,6 Q-21,14 -9,6 M9,6 Q21,14 33,6','none',3.6);
+function head(o){
+  const sk=o.skin||C.skin,hr=o.hair||C.hair,lt=shade(hr,2.1),
+   circ=[[-51,-22,14],[-58,-38,17],[-52,-60,20],[-32,-79,21],[-7,-88,21],[19,-85,21],[42,-70,21],[57,-48,19],[55,-27,14],[-33,-40,15],[-11,-44,15],[11,-43,16],[33,-39,14]];
+  const hair=circ.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]+2}" fill="#0F0A2A"/>`).join('')+circ.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hr}"/>`).join('')+`<ellipse cx="0" cy="-54" rx="50" ry="28" fill="${hr}"/>`
+   +[[-52,-60],[-32,-79],[-7,-88],[19,-85],[42,-70],[57,-46],[-59,-36],[-20,-58],[8,-62],[32,-50],[-38,-46]].map(([x,y],i)=>`<path d="M${x-9},${y+3} Q${x-6},${y-10} ${x+5},${y-7} Q${x+11},${y-1} ${x+3},${y+4}" fill="none" stroke="${lt}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i*37%60-30} ${x} ${y})"/>`).join('');
+  return (o.long?I('M-54,-44 C-76,0 -72,50 -60,84 Q-40,92 -28,70 L28,70 Q40,92 60,84 C72,50 76,0 54,-44Z',hr,3):'')
+   +[-1,1].map(s=>`<g transform="scale(${s} 1)">`+I('M44,-4 Q62,-14 62,4 Q61,22 45,18Z',sk,3)+I('M51,2 Q56,2 53,11','none',2)+'</g>').join('')
+   +I('M-47,-22 C-50,22 -34,53 0,54 C34,53 50,22 47,-22 C46,-56 -46,-56 -47,-22Z',sk,3)+`<g transform="translate(0 -5) scale(.95)">${hair}</g>`
+   +(o.face?face(o.face,o):'');
+}
+const sleeveS=(d,c,w=20)=>`<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${w+6}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const flip=s=>`<g transform="scale(-1 1)">${s}</g>`;
+const palm=sk=>I('M60,44 Q70,52 84,40 L78,31 L56,37Z',C.white,2.6)+I('M57,38 Q46,20 45,0 Q44,-9 50,-8 L54,4 L53,-15 Q54,-22 60,-19 L64,0 L66,-15 Q70,-21 73,-14 L73,4 L77,-6 Q83,-9 83,-1 Q84,20 79,33 Q68,42 57,38Z',sk,2.8);
+
+/* sitting on the floor, floor is y=0, head centre is y=-116 */
+const HZ=.8,HY0=-116;
+function legsArt(top,leg){
+  return I('M-52,4 C-64,-30 -60,-78 -28,-90 L28,-90 C60,-78 64,-30 52,4Z',top)
+   +[1,-1].map(s=>`<g transform="scale(${s} 1)">`+I('M5,0 L4,-56 Q8,-75 26,-74 Q43,-72 44,-54 L46,0Z',leg)+I('M6,-13 L45,-13','none',2)+I('M4,9 L4,-6 Q18,-13 34,-8 Q54,-4 52,9Z','#fff')+I('M20,-9 L23,-2 M29,-8 L31,-2','none',2)+'</g>').join('');
+}
+const hugArt=(top,sk)=>sleeveS('M-47,-68 Q-68,-34 -42,-32 L2,-30',top)+I('M2,-40 Q18,-42 20,-32 Q18,-21 2,-21Z',sk,2.6)+sleeveS('M47,-68 Q68,-34 42,-40 L2,-44',top)+I('M2,-54 Q-15,-56 -17,-45 Q-15,-34 2,-35Z',sk,2.6);
+const earsArt=(top,sk)=>{const a=sleeveS('M45,-64 Q90,-40 58,-82',top)+`<g transform="translate(0 ${HY0}) scale(${HZ})">${palm(sk)}</g>`;return a+flip(a)};
+const mini=o=>P(legsArt(o.top,C.jean)+hugArt(o.top,o.skin)+at(0,HY0,HZ,head(o),o.tilt||0)+(o.ears?earsArt(o.top,o.skin):''),{rim:5,tear:3,f:2,sh:3});
+
+const Q=.295,WX=[16,131,246],WY=[190,331,472],OX=WX[1]-14*Q,OY=WY[1]-180*Q;
+const PEOPLE=[{top:C.aqua,skin:'#9A6238',hair:'#2b1622',long:1,face:'guilt'},{top:C.pink,skin:'#E9B07C',hair:'#211848',face:'zone'},{top:'#9A7BE8',skin:'#7A4A2C',hair:'#170d30',face:'crack',tilt:3},
+ {top:'#FBF3E4',skin:'#C67C3F',hair:'#3a1f26',face:'shut'},null,{top:'#FF8A4D',skin:'#E9B07C',hair:'#4a2630',long:1,face:'hurt'},
+ {top:'#6FA8FF',skin:'#B2703F',hair:'#211848',long:1,face:'mask'},{top:C.pink,skin:'#8A5530',hair:'#170d30',face:'cry',tilt:-3},{top:C.gold,skin:'#D9A06A',hair:'#3a1f26',long:1,face:'look',px:-4,py:3}];
+const ORDER=[3,5,1,7,0,2,8,6],WC=['#5B2EB2','#3C6FA6','#8B2F73','#3C6FA6','','#5B2EB2','#8B2F73','#5B2EB2','#3C6FA6'];
+
+function build(){
+  const win=P(I('M38,204 L122,202 L122,302 L38,304Z','#16264F',3.4)+I('M80,203 L80,303 M38,253 L122,252','none',3.4)+`<circle cx="101" cy="227" r="11" fill="#F6E6A6" stroke="${C.ink}" stroke-width="2.4"/>`,{rim:4,tear:2,f:2});
+  const door=P(I('M264,222 L330,220 L332,478 L264,478Z','#6A45BE',3.4)+I('M275,236 L320,235 L320,330 L275,331Z M275,346 L320,346 L320,462 L275,462Z','none',2.4)+`<circle cx="272" cy="348" r="4.5" fill="${C.gold}" stroke="${C.ink}" stroke-width="2"/>`,{rim:4,tear:2,f:2})
+   +`<rect x="262" y="470" width="72" height="9" fill="#FFD77A"/>`;
+  const threads=POS.map((_,i)=>`<path id="s${i}" pathLength="1" stroke="#0b0418" stroke-opacity=".32" stroke-width="4" fill="none"/><path id="h${i}" pathLength="1" stroke="${C.pink}" stroke-width="4" stroke-linecap="round" fill="none"/>`).join('');
+  const cards=S.th.map((s,i)=>{const z=[16,16,16,23,18,16,17,19][i],w=mw(s,z)+22,c=CC[i];CW[i]=w;return G('c'+i,P(I(`M${-w/2},${-z*.85} L${w/2-2},${-z*.95} L${w/2},${z*.85} L${-w/2+3},${z*.92}Z`,C[c],2.4),{tear:2,rim:3,f:2.4})+T(0,z*(BN?.3:.36),z,s,FG[c]))}).join('');
+  const phone=`<g id="glowG"><ellipse cx="288" cy="556" rx="54" ry="52" fill="url(#glow)"/></g>`+G('phone',P(I('M-13,-20 Q-13,-24 -9,-24 L9,-24 Q13,-24 13,-20 L13,20 Q13,24 9,24 L-9,24 Q-13,24 -13,20Z','#120B2C',2.6),{rim:3,tear:1.5,f:1})+`<rect id="scr" x="-9.5" y="-19" width="19" height="38" rx="2" fill="#6FF0E2"/>`);
+  const stuff=P(I('M28,574 Q30,548 54,550 Q78,532 92,556 Q106,572 90,580 L32,582Z',C.aqua,2.8)+I('M42,560 Q58,552 74,562 M50,570 Q64,564 80,572','none',2.2),{rim:3.4,tear:2,f:2})
+   +P(I('M318,498 L336,498 L333,522 L320,522Z',C.pink,2.6),{rim:3,tear:1.5,f:1})+at(252,592,.9,P(I('M-11,-6 L2,-12 L12,-3 L8,9 L-7,10Z M-4,-5 L3,1 L0,7','#fff',2.2),{rim:2,tear:2,f:2}));
+  const heroA=G('hero',P(G('bodyG',legsArt(C.gold,C.jean)+G('armA',hugArt(C.gold,C.skin)))
+    +G('head',head({})+G('face','')+`<path id="tuftB" fill="none" stroke="${C.ink}" stroke-width="8.6" stroke-linecap="round"/><path id="tuft" fill="none" stroke="${C.pink}" stroke-width="4.8" stroke-linecap="round"/>`)+G('armB',earsArt(C.gold,C.skin)),{rim:5,tear:4,f:2,sh:4,box:'-125,-260,250,290'}));
+  const room=G('panel',D('M14,184 L120,178 L220,184 L346,179 L343,320 L347,440 L342,612 L230,608 L120,614 L16,609 L19,440 L13,320Z',C.night,{tear:10,rim:4,f:7})+D('M19,481 L340,479 L340,606 L230,603 L120,608 L21,604Z',C.floor,{tear:5,rim:1.6,sh:0}))
+    +G('calm',win+door+`<path d="M44,300 L116,206 L306,600 L110,604Z" fill="#CFE0FF" opacity=".1"/>`)+stuff+threads+cards+phone+heroA;
+  const bw=Math.max(mw(S.ask,27)+44,110),rw=Math.max(mw(S.real,21),mw(S.fake,21))+40,box=w=>`M${-w/2+10},-22 L${w/2-10},-22 Q${w/2},-22 ${w/2},-12 L${w/2},12 Q${w/2},22 ${w/2-10},22 `;
+  const msgs=G('ask',P(I(box(bw)+`L${-bw/2+38},22 L${-bw/2+16},40 L${-bw/2+20},22 L${-bw/2+10},22 Q${-bw/2},22 ${-bw/2},12 L${-bw/2},-12 Q${-bw/2},-22 ${-bw/2+10},-22Z`,C.aqua,3),{rim:3.4,tear:2,f:2})+T(0,BN?8:10,27,S.ask,'#fff'))
+   +G('rep',['A','B'].map((q,i)=>G('rep'+q,P(I(box(rw)+`L${-rw/2+10},22 Q${-rw/2},22 ${-rw/2},12 L${-rw/2},-12 Q${-rw/2},-22 ${-rw/2+10},-22Z`,i?C.gold:'#fff',3),{rim:3.4,tear:2,f:2}))).join('')+`<text id="typed" x="${-rw/2+18}" y="${BN?6.5:8}" font-size="21" fill="${C.ink}"></text><rect id="cur" y="-12" width="2.8" height="24" fill="${C.pink}"/>`);
+  const W=332*Q,H=432*Q;
+  const wins=PEOPLE.map((p,i)=>{const x=WX[i%3],y=WY[i/3|0];if(!p)return'';
+    return R(x,y,W,H,'#D8CCBB',{tear:5,rim:2.6,sh:2})+G('w'+i,R(x,y,W,H,WC[i],{tear:5,rim:2.6,sh:2.5})+R(x+2,y+H*.7,W-4,H*.3-3,C.floor,{rim:.5,tear:3,sh:0})+at(x+W/2,y+H*.9,Q*1.42,mini({...p,tilt:p.tilt||-2})))}).join('');
+  const hs=[[0,0],[1,0],[2,0],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2]].map(([c,r])=>[WX[c]+W/2,WY[r]+(c===1&&r===1?48:34)]);
+  let link=`M${hs[0]}`;for(let i=1;i<hs.length;i++){const[a,b]=hs[i-1],[c,d]=hs[i];link+=Math.abs(d-b)>50?` C${a+(a>180?54:-54)},${b-16} ${c+(c>180?54:-54)},${d-22} ${c},${d}`:` C${a+(i%2?20:-22)},${b-34} ${c-(i%2?22:-20)},${d-30} ${c},${d}`}
+  document.getElementById('stage').innerHTML=`<rect x="-20" y="-20" width="400" height="680" fill="${C.page}"/><g style="mix-blend-mode:multiply">${R(-20,-20,400,680,'#fff',{rim:0,tear:0,sh:0,f:0})}</g>`
+    +G('cam',G('bld',wins)+`<g transform="translate(${OX} ${OY}) scale(${Q})">${G('shake',room)}</g>`
+     +G('link',`<path d="${link}" fill="none" stroke="${C.white}" stroke-width="5.6" stroke-linecap="round" class="lk" pathLength="1"/><path d="${link}" fill="none" stroke="${C.pink}" stroke-width="2.8" stroke-linecap="round" class="lk" pathLength="1"/>`))
+    +msgs+line('a',S.t1,92,BN?38:33,.7,7.9,1,.9)+line('b',S.t2,140,BN?38:33,LOUD,7.9,0,.4)+line('d',S.t3,70,BN?42:38,16.8,99,1)+line('e',S.t4,122,BN?46:42,17.5,99,1);
+  tear();const hf=document.querySelector('#hero .pc').getAttribute('filter').slice(5,-1);document.getElementById(hf).querySelectorAll('.b').forEach(f=>f.dataset.live=1);
+}
+
+/* ---------- emotion sheet ---------- */
+function buildFaces(){
+  const v=document.getElementById('v');v.setAttribute('viewBox','0 0 1080 1350');
+  const M=['zone','squeeze','mask','guilt','shut','hurt','focus','rest','ok'],bg=['purple','pink','aqua','purple','night','aqua','gold','pink','purple'];
+  const body=I('M-15,38 L15,38 L18,76 L-18,76Z',shade(C.skin,.84),3)+I('M-22,64 C-54,68 -66,84 -72,116 L-73,122 L73,122 L72,116 C66,84 54,68 22,64 Q0,82 -22,64Z',C.gold,3)+`<path d="M-23,65 Q0,84 23,65" fill="none" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/><path d="M-23,65 Q0,84 23,65" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/>`;
+  const arm=sleeveS('M58,112 Q96,130 92,104 L72,42',C.gold,27)+palm(C.skin),tuft=I('M2,-104 C-6,-116 14,-124 9,-112 C4,-105 -4,-126 12,-133','none',8.6)+`<path d="M2,-104 C-6,-116 14,-124 9,-112 C4,-105 -4,-126 12,-133" fill="none" stroke="${C.pink}" stroke-width="4.8" stroke-linecap="round"/>`;
+  const cells=M.map((m,i)=>{const x=200+(i%3)*340,y=330+(i/3|0)*395,s=S.faces[i],w=Math.max(190,mw(s,34)+44),a=C[bg[i]];
+    return D(`M${x-150},${y-150} L${x+20},${y-160} L${x+152},${y-148} L${x+146},${y+40} L${x+152},${y+170} L${x-10},${y+176} L${x-150},${y+168} L${x-144},${y+20}Z`,a,{tear:14,rim:5,f:10})
+     +at(x,y+28,1.12,P(body+`<g transform="rotate(${[4,0,-3,-8,0,3,0,-4,4][i]} 0 60)">${head({face:m,px:0,py:0})}${tuft}</g>`+(m==='squeeze'?arm+flip(arm):''),{rim:6,tear:4,f:2,sh:5}))
+     +at(x,y+176,1,P(`<path d="M${-w/2},-28 L${w/2-4},-32 L${w/2},27 L${-w/2+5},30Z" fill="${C.cream}"/>`,{tear:6,rim:3})+T(0,BN?11:13,34,s,C.ink),i%2?1.5:-1.5)}).join('');
+  const tw=mw(S.title,64)+70;
+  document.getElementById('stage').innerHTML=`<rect width="1080" height="1350" fill="${C.page}"/><g style="mix-blend-mode:multiply">${R(-10,-10,1100,1370,'#fff',{rim:0,tear:0,sh:0,f:0})}</g>`
+    +at(540,82,1,P(`<path d="M${-tw/2},-48 L${tw/2-6},-54 L${tw/2},46 L${-tw/2+6},52Z" fill="${C.purple}"/>`,{tear:8,rim:4})+T(0,BN?20:23,64,S.title,'#fff'),-1.2)+cells;
+  tear();
+}
+
+const $=id=>document.getElementById(id),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,d)=>cl((t-a)/d),out=x=>1-(1-x)**3,io=x=>x*x*(3-2*x),back=x=>x<=0?0:1+2.9*(x-1)**3+1.9*(x-1)**2;
+const set=(id,x,y,r=0,s=1,sy=s)=>$(id).setAttribute('transform',`translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`);
+const show=(id,v)=>{$(id).style.display=v?'':'none'},op=(id,v)=>{$(id).style.opacity=v};
+const rnd=n=>{const x=Math.sin(n*127.1)*43758.5;return x-Math.floor(x)};
+const seg=s=>[...new Intl.Segmenter(LANG,{granularity:'grapheme'}).segment(s)].map(x=>x.segment);
+
+function seek(t){
+  const step=Math.floor(t*12+1e-6),loud=t>=LOUD&&t<MSG,hot=t>=HOT&&t<MSG,hurt=t>=PANIC&&t<MSG;
+  const k=Math.floor(step/(loud?2:4))%3;filt.filter(f=>f.dataset.live).forEach(f=>f.setAttribute('seed',+f.dataset.i+k*700));
+  const lit=t>=MSG&&t<DARK;set('phone',288,560,62);show('scr',lit);show('glowG',lit);
+
+  // the emotional line: blank, hopeful, let down, racing, panic, too much, masking, breaking, crying, seen
+  const end=t>=17.6;
+  const mood=t<1.9?'zone':t<3?'hope':t<LOUD?'guilt':t<PANIC?'race':t<6.3?'panic':t<MSG?'squeeze':t<MSG+.35?'hope':t<10.7?'look':t<12.35?'mask':t<13.3?'crack':end?'ok':'cry';
+  const look=t>=MSG+.35&&t<DARK,dart=[[-4,-4],[4,-4],[-5,-1],[5,-2],[0,-5]][Math.floor(t*4)%5];
+  const [px,py]=mood==='hope'&&t<4?[5,-1]:mood==='race'||mood==='panic'?dart:look?[4.5,3.6]:end?[0,-3]:[0,3];
+  const blink=[2.95,8.9,10.35,12.3,14.2,18.6].some(b=>t>=b&&t<b+.17),sk={px,py,k:step,l:6+22*out(pr(t,13.3,1))};
+  $('face').innerHTML=blink&&!hurt?I('M-1,13 Q7,18 1,22','none',2.6)+BLINK+I(mood==='mask'?'M-15,31 Q0,44 15,31':'M-10,38 Q0,33 10,38','none',3.2):face(mood,sk);
+  const breath=Math.sin(t*1.7)*.01,curl=mood==='squeeze'?out(pr(t,6.3,.3)):0,sob=t>=13.2&&t<17?(step%6<2?2.4:0):0,sag=t>=DARK&&!end?out(pr(t,DARK,.7)):0;
+  set('hero',172+(hurt?(step%2?1:-1):0),574,0,1.12,1.12*(1+breath-curl*.05));
+  set('head',look?3:0,HY0+curl*9+sag*7+sob+Math.sin(t*1.7)*.8,mood==='hope'&&t<4?5:look?7:hurt?(step%2?2:-2):end?3:-4-sag*3,HZ);
+  show('armB',hurt);show('armA',!hurt);
+  const w=Math.sin(step*.9)*(loud?4:1),dr=loud||end?0:12,td=`M2,-104 C${-7+w},-116 ${14+w},-${126-dr} ${9+w},-${114-dr*.5} C${4+w},-${107-dr*.3} ${-5+w},-${128-dr} ${12+w},-${135-dr*1.5}`;
+  $('tuft').setAttribute('d',td);$('tuftB').setAttribute('d',td);
+
+  const dim=t<MSG?1:t<DARK+.3?0:pr(t,DARK+.3,.4)*(1-pr(t,15.1,.7));
+  POS.forEach(([x0,y],i)=>{const x=Math.min(342-CW[i]/2,Math.max(18+CW[i]/2,x0)),a=pr(t,TIN[i],.3),g=out(pr(t,TIN[i]-.3,.35)),v=dim>0;
+    show('c'+i,t>=TIN[i]&&v);show('h'+i,g>0&&v);show('s'+i,g>0&&v);['c','h','s'].forEach(q=>op(q+i,dim));if(!v)return;
+    if(t>=TIN[i])set('c'+i,x+(hurt?(rnd(step+i*7)-.5)*3:0),y+Math.sin(step*(loud?.35:.09)+i)*2.4,(rnd(i+20)-.5)*14,Math.max(.01,back(a))*(hot?1.06:1));
+    if(g>0){const ox=182,oy=332,mx=(ox+x)/2,my=(oy+y)/2,n=(rnd(i+40)-.5)*90,wb=loud?Math.sin(step*.5+i)*6:0,
+      d=`M${ox},${oy} C${ox+n},${oy-40+wb} ${mx-n},${my+40+wb} ${mx},${my+wb} S${x+n*.5},${y+26} ${x},${y}`;
+      ['h','s'].forEach(q=>{$(q+i).setAttribute('d',d);$(q+i).setAttribute('stroke-dasharray',`${g} 2`)});$('s'+i).setAttribute('transform','translate(2 4)')}});
+
+  const mo=1-pr(t,DARK-.1,.3);show('ask',t>=MSG&&mo>0);show('rep',t>=8.9&&mo>0);op('ask',mo);op('rep',mo);set('ask',112,220,-2,Math.max(.01,back(pr(t,MSG,.25))));
+  const r=seg(S.real),f=seg(S.fake);let txt='';
+  if(t<9.9)txt=r.slice(0,Math.floor(pr(t,9.1,.8)*r.length)).join('');else if(t<10.5)txt=S.real;else if(t<10.85)txt=r.slice(0,Math.ceil((1-pr(t,10.5,.33))*r.length)).join('');else txt=f.slice(0,Math.floor(pr(t,10.95,.75)*f.length+1e-6)).join('');
+  $('typed').textContent=txt;const rw=Math.max(mw(S.real,21),mw(S.fake,21))+40,sent=t>=SENT;
+  $('cur').setAttribute('x',-rw/2+20+mw(txt,21));show('cur',!sent&&step%8<5);show('repA',!sent);show('repB',sent);
+  set('rep',332-rw/2,288-(sent?Math.sin(pr(t,SENT,.25)*Math.PI)*7:0),1.5,Math.max(.01,back(pr(t,8.9,.2))));
+
+  const z=t>=ZOOM?1:0,s=(1/Q)**(1-z);show('bld',z>0);$('cam').setAttribute('transform',`translate(${OX/(1-Q)*(1-s)} ${OY/(1-Q)*(1-s)}) scale(${s})`);
+  ORDER.forEach((n,i)=>{const a=t-(16.4+i*.17);show('w'+n,a>=0&&!(a>.1&&a<.18))});
+  show('link',t>=17.3);document.querySelectorAll('.lk').forEach(p=>p.setAttribute('stroke-dasharray',`${io(pr(t,17.3,1.6))} 2`));
+  chips.forEach(c=>{const on=t>=c.t0&&t<c.t1+.12;show(c.k,on);if(!on)return;
+    if(c.soft){const a=out(pr(t,c.t0,.5));set(c.k,c.cx,c.cy+(1-a)*14,c.rot);op(c.k,a)}
+    else{const a=pr(t,c.t0,.2);set(c.k,c.cx+(loud?(rnd(step+c.cx)-.5)*2:0),c.cy,c.rot*(1+(1-a)*3),1+.5*(1-out(a)))}});
+}
+const FACES=QS.get('view')==='faces';
+window.ready=(async()=>{const all='Aa'+JSON.stringify(S);const got=await Promise.all(['Grandstander','Baloo Da 2'].map(f=>document.fonts.load(`800 40px "${f}"`,all)));await document.fonts.ready;
+  if(FACES)buildFaces();else{build();seek(0)}return got.every(g=>g.length>0)})();
+if(!QS.has('render')&&!FACES)ready.then(()=>{const s=performance.now();(function f(){seek(((performance.now()-s)/1000)%21);requestAnimationFrame(f)})()});
+</script></body></html>
