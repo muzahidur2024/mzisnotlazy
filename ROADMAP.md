@@ -4,7 +4,7 @@ Each night's session does the **first unticked line**, from top to bottom. Tick 
 
 ## Part 1: MZ and his room
 
-- [ ] **Step 1. Foundations.** Project set up, colours, fonts, paper pieces: torn chip, sticker, button, sheet, paper background. A `/kit` page shows them all.
+- [x] **Step 1. Foundations.** Project set up, colours, fonts, paper pieces: torn chip, sticker, button, sheet, paper background. A `/kit` page shows them all.
   - Done when: build and tests pass, and `/kit` sits next to the stills without looking like a different brand.
 - [ ] **Step 2. Live MZ.** One MZ component: 9 named moods, blinking, breathing, eyes and thread that follow pointer or touch, tap reactions, sitting and standing. Calm mode holds him still but keeps his moods.
   - Done when: all 9 moods match `reference/look/emotions-en.png`, and he stays smooth with a 4x slowed CPU.

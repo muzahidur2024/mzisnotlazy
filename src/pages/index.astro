@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { Paper } from '../paper/Paper';
+import { Sticker } from '../paper/Sticker';
+import { Mess, MESS_BOX } from '../art/creatures';
+---
+<Base title="MZ's Room" description="A cosy paper room for adults with ADHD. MZ is still tidying up.">
+  <div class="soon">
+    <h1>
+      <Paper as="span" shape="chip" seed="mz room" tone="purple">MZ’s Room</Paper>
+      <Paper as="span" shape="chip" seed="not ready" tone="gold">isn’t ready yet.</Paper>
+    </h1>
+    <div class="soon__mess">
+      <Sticker viewBox={MESS_BOX} label="A smiling pile of laundry"><Mess /></Sticker>
+    </div>
+    <Paper seed="he is tidying" tone="cream" className="soon__note">
+      <p>He said he’d tidy up first. That was a while ago.</p>
+    </Paper>
+  </div>
+</Base>
+
+<style>
+  .soon { min-height: 85dvh; display: grid; place-content: center; justify-items: center; gap: 2rem; padding: 2rem 1.25rem; text-align: center; }
+  h1 { font-size: 1rem; display: grid; justify-items: center; }
+  h1 :global(.paper--chip) { font-size: clamp(2rem, 9vw, 3.25rem); }
+  h1 :global(.paper--chip + .paper--chip) { margin-top: -0.5rem; }
+  .soon__mess { width: min(17rem, 70vw); }
+</style>

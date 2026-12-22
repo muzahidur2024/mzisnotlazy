@@ -1,0 +1,72 @@
+@font-face {
+  font-family: 'Grandstander';
+  src: url('@fontsource-variable/grandstander/files/grandstander-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --page: #f2e8d9;
+  --cream: #fbf3e4;
+  --white: #fffdf6;
+  --purple: #5b2eb2;
+  --night: #34246e;
+  --pink: #ee2c6e;
+  --gold: #fbb41a;
+  --aqua: #0fa892;
+  --ink: #1b1340;
+  --shadow: rgb(42 26 16 / 0.34);
+  --spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--page) url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; color: var(--ink); -webkit-text-size-adjust: 100%; }
+
+body { margin: 0; font: 550 1.125rem/1.5 'Grandstander', 'Comic Sans MS', sans-serif; min-height: 100dvh; display: flex; flex-direction: column; }
+
+h1, h2, h3 { font-weight: 800; line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0 0 0.75em; text-wrap: pretty; }
+p:last-child { margin-bottom: 0; }
+a { color: inherit; text-underline-offset: 0.18em; }
+
+:focus-visible { outline: 4px solid var(--purple); outline-offset: 4px; border-radius: 4px; }
+
+.skip { position: absolute; left: 1rem; top: -5rem; background: var(--ink); color: var(--white); padding: 0.75rem 1rem; z-index: 10; }
+.skip:focus { top: 1rem; }
+
+.site-foot { margin-top: auto; padding: 2rem 1.25rem; text-align: center; font-size: 1rem; }
+
+/* ---- torn paper ---- */
+.paper { position: relative; isolation: isolate; color: var(--on-paper); rotate: var(--tilt, 0deg); }
+.paper__back { position: absolute; inset: 0; z-index: -1; filter: drop-shadow(2px 4px 3px var(--shadow)); }
+.paper__rim, .paper__face { position: absolute; inset: 0; background: url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; }
+.paper__rim { background-color: var(--white); }
+.paper__face { background-color: var(--paper); }
+.paper__content { display: block; }
+
+.paper--chip { display: inline-block; font-weight: 800; font-size: 1.25rem; line-height: 1.15; padding: 0.95rem 1.35rem 0.8rem; }
+.paper--card { padding: 1.75rem 1.6rem; }
+.paper--sheet { padding: clamp(2rem, 6vw, 3.5rem) clamp(1.5rem, 6vw, 3.5rem); }
+
+/* ---- a chip you can press ---- */
+.paper-button { border: 0; background: none; font-family: inherit; text-decoration: none; text-align: center; min-height: 48px; cursor: pointer; transition: transform 0.25s var(--spring); -webkit-tap-highlight-color: transparent; }
+.paper-button .paper__back { transition: filter 0.15s; }
+.paper-button:hover { transform: translateY(-3px) rotate(-1deg); }
+.paper-button:hover .paper__back { filter: drop-shadow(3px 7px 4px var(--shadow)); }
+.paper-button:active { transform: translateY(2px); }
+.paper-button:active .paper__back { filter: drop-shadow(1px 1px 1px var(--shadow)); }
+.paper-button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+
+/* ---- stickers ---- */
+.sticker { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(2px 4px 2px var(--shadow)); }
+.sticker text { font-family: 'Grandstander', sans-serif; }
+.sticker__rim * { stroke: var(--white); stroke-width: inherit; stroke-linejoin: round; stroke-linecap: round; }
+.sticker__rim :not([fill='none']):not(g) { fill: var(--white); }
+.sticker__rim text { display: none; }
+
+/* ---- Calm mode, chosen here or in the device settings ---- */
+:root[data-calm] *, :root[data-calm] *::before, :root[data-calm] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
