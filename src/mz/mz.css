@@ -1,0 +1,10 @@
+.mz { display: block; width: 100%; height: auto; overflow: visible; }
+.mz [data-part='lids'] { display: none; }
+.mz[data-blink] [data-part='lids'] { display: inline; }
+.mz[data-blink] [data-part='eyes'] { display: none; }
+
+/* His own layer, so the paper behind him is never redrawn. */
+.mz-live { display: block; position: relative; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; pointer-events: none; -webkit-tap-highlight-color: transparent; }
+.mz-live .mz { will-change: transform; }
+.mz-live [data-zone] { pointer-events: auto; cursor: pointer; }
+.mz-live:focus-visible { outline-offset: 0; border-radius: 12px; }

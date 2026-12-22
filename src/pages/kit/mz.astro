@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Paper } from '../../paper/Paper';
+import { MzDemo } from '../../mz/MzDemo';
+import { MzStill } from '../../mz/MzArt';
+import { MOOD_LIST, MOODS } from '../../mz/moods';
+import '../../mz/mz.css';
+---
+<Base title="Live MZ" description="MZ, his nine moods, and how he moves." hidden>
+  <div class="kit">
+    <h1>
+      <Paper as="span" shape="chip" seed="this is" tone="ink">This is</Paper>
+      <Paper as="span" shape="chip" seed="MZ" tone="gold">MZ</Paper>
+    </h1>
+    <MzDemo client:load />
+    <h2><Paper as="span" shape="chip" seed="How it feels inside" tone="purple" tilt={-1.2}>How it feels inside</Paper></h2>
+    <ul class="faces">
+      {MOOD_LIST.map((m, i) => (
+        <li>
+          <Paper seed={`face ${m}`} tone={MOODS[m].tone} className="faces__card"><MzStill face={m} tilt={MOODS[m].tilt} /></Paper>
+          <Paper as="span" shape="chip" seed={`name ${m}`} tone="cream" tilt={i % 2 ? 1.5 : -1.5}>{MOODS[m].label}</Paper>
+        </li>
+      ))}
+    </ul>
+    <p><a href="/kit">Back to the paper kit</a></p>
+  </div>
+</Base>
+
+<style is:global>
+  .kit { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.25rem; }
+  .kit h1, .kit h2 { font-size: 1rem; }
+  .kit h1 .paper--chip { font-size: clamp(2rem, 9vw, 3.5rem); }
+  .kit h1 .paper--chip + .paper--chip { margin-left: -0.5rem; }
+  .kit h2 { margin: 4rem 0 1.5rem; text-align: center; }
+  .kit h2 .paper--chip { font-size: clamp(1.6rem, 7.5vw, 3rem); }
+
+  .mz-demo { margin-top: 1.25rem; }
+  .mz-demo__stage { max-width: 30rem; margin: 0 auto; }
+  .mz-demo__mz { width: min(17rem, 72%); margin: -0.5rem auto 0; }
+  .mz-demo__says { min-height: 5.5rem; display: grid; place-items: center; text-align: center; margin-top: -0.75rem; position: relative; }
+  .mz-demo__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0.75rem; margin-top: 1rem; }
+
+  .faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 45%), 1fr)); gap: 1.5rem 1rem; }
+  @media (min-width: 48rem) { .faces { grid-template-columns: repeat(3, 1fr); gap: 2.5rem 2rem; } }
+  .faces li { display: grid; justify-items: center; align-content: start; }
+  .faces .paper--card { width: 100%; padding: 1rem 8% 0.9rem; }
+  .faces .paper--chip { margin-top: -2.2rem; font-size: clamp(1.05rem, 4.6vw, 1.8rem); }
+</style>

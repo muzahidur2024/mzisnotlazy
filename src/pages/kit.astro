@@ -14,6 +14,8 @@ const tones = Object.keys(TONES) as Tone[];
       <Paper as="span" shape="chip" seed="kit" tone="pink">kit</Paper>
     </h1>
 
+    <p class="more"><a href="/kit/mz">Meet live MZ</a></p>
+
     <section>
       <h2>Chips</h2>
       <div class="row">
@@ -70,6 +72,7 @@ const tones = Object.keys(TONES) as Tone[];
   h1 { font-size: 1rem; }
   h1 :global(.paper--chip) { font-size: clamp(2rem, 9vw, 3.5rem); }
   h1 :global(.paper--chip + .paper--chip) { margin-left: -0.5rem; }
+  .more { margin-top: 1.5rem; }
   section { margin-top: 3rem; }
   h2 { font-size: 1.5rem; margin-bottom: 1rem; }
   h3 { font-size: 1.4rem; margin-bottom: 0.4rem; }
@@ -85,18 +88,14 @@ const tones = Object.keys(TONES) as Tone[];
 </style>
 
 <script>
-  const root = document.documentElement;
+  import { isCalm, onCalmChange, setCalm } from '../lib/calm';
   const button = document.querySelector<HTMLButtonElement>('#calm')!;
   const label = button.querySelector('.paper__content')!;
-  const show = () => {
-    const on = 'calm' in root.dataset;
+  const show = (on: boolean) => {
     button.setAttribute('aria-pressed', String(on));
     label.textContent = `Calm mode: ${on ? 'on' : 'off'}`;
   };
-  button.addEventListener('click', () => {
-    root.toggleAttribute('data-calm');
-    try { localStorage.setItem('calm', 'calm' in root.dataset ? '1' : '0'); } catch {}
-    show();
-  });
-  show();
+  button.addEventListener('click', () => setCalm(!isCalm()));
+  onCalmChange(show);
+  show(isCalm());
 </script>
