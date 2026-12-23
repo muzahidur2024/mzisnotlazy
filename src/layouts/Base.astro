@@ -54,8 +54,8 @@ const early = `(() => {
     <header class:list={['top', { 'top--room': room }]}>
       {!room && <div class="small"><PaperButton seed="to the room" tone="gold" href="/" opens="gold">MZ’s room</PaperButton></div>}
       <div class="top__switches small">
-        <PaperButton seed="calm switch" tone="white" id="calm" pressed={false} tilt={-1}>Calm<span class="hush"> mode</span>: off</PaperButton>
-        <PaperButton seed="sound switch" tone="white" id="sound" pressed={false} tilt={1}>Sound: off</PaperButton>
+        <PaperButton seed="calm switch" tone="white" id="calm" pressed={false} tilt={-1}>Calm<span class="hush"> mode:</span><span aria-hidden="true">: </span><span data-state>off</span></PaperButton>
+        <PaperButton seed="sound switch" tone="white" id="sound" pressed={false} tilt={1}>Sound: <span data-state>off</span></PaperButton>
       </div>
     </header>
     <main id="main"><slot /></main>
@@ -100,7 +100,7 @@ const early = `(() => {
     const button = document.getElementById(id)!;
     button.setAttribute('aria-pressed', String(on));
     button.classList.toggle('is-on', on);
-    button.querySelector('.paper__content')!.lastChild!.textContent = `${id === 'calm' ? '' : 'Sound'}: ${on ? 'on' : 'off'}`;
+    button.querySelector('[data-state]')!.textContent = on ? 'on' : 'off';
   };
   document.getElementById('calm')!.addEventListener('click', () => setCalm(!isCalm()));
   onCalmChange((on) => flip('calm', on));

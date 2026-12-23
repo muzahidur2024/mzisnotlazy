@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 // Real time only means something when nothing else is running: npm run test:smooth
 test.skip(!process.env.SMOOTH, 'set SMOOTH=1, and run it alone');
 
-test('MZ stays smooth on a CPU slowed down 4 times', async ({ page }) => {
-  await page.goto('/kit/mz', { waitUntil: 'networkidle' });
+for (const path of ['/kit/mz', '/']) test(`${path} stays smooth on a CPU slowed down 4 times`, async ({ page }) => {
+  await page.goto(path, { waitUntil: 'networkidle' });
   await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const frames = await page.evaluate(() => new Promise<number[]>((done) => {
     const times: number[] = [];

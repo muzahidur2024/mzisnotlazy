@@ -4,6 +4,7 @@ import '../room/room.css';
 import Base from '../layouts/Base.astro';
 import { Paper } from '../paper/Paper';
 import { Sticker } from '../paper/Sticker';
+import { tearPolygon } from '../paper/tear';
 import { PLACES, type PlaceId } from '../places';
 import { OBJECTS } from '../room/RoomArt';
 import { ROOM_RIMS } from '../room/rims';
@@ -16,8 +17,14 @@ const { box, Art } = OBJECTS[id];
 ---
 <Base title={`${place.title} | MZ's Room`} description={place.description} hidden>
   <div class="place">
-    <h1><Paper as="span" shape="chip" seed={place.title} tone="ink">{place.title}</Paper></h1>
+    <div class="place__scene">
+      <div class="place__paper" aria-hidden="true">
+        <span style={`clip-path:${tearPolygon({ seed: 12, shape: 'sheet', depth: 8 })}`}></span>
+        <span class="place__wall" style={`clip-path:${tearPolygon({ seed: 13, shape: 'sheet', inset: 8, depth: 5 })}`}></span>
+      </div>
+      <h1><Paper as="span" shape="chip" seed={place.title} tone="ink">{place.title}</Paper></h1>
     <div class={`place__art place__art--${id}`}><Sticker viewBox={box} edge={ROOM_RIMS[id]} tilt={-1.5}><Art /></Sticker></div>
+    </div>
     {id === 'help' && (
       <Paper seed="help now" tone="gold" tilt={0.6} className="place__note">
         <h2>Need someone now?</h2>
@@ -34,12 +41,17 @@ const { box, Art } = OBJECTS[id];
 </Base>
 
 <style>
-  .place { display: grid; justify-items: center; gap: 1.25rem; max-width: 40rem; margin: 0 auto; padding: 1.25rem 1.25rem 2rem; }
+  .place { display: grid; justify-items: center; padding-bottom: 2rem; overflow-x: clip; }
+  /* A piece of his wall and floor, so the thing you tapped is still in his room. */
+  .place__scene { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 1.5rem; width: 100%; padding: 5.25rem 1.25rem 2.75rem; margin-top: -4.2rem; }
+  .place__paper { position: absolute; inset: -20px -20px 0; z-index: -1; filter: drop-shadow(0 4px 4px var(--shadow)); }
+  .place__paper span { position: absolute; inset: 0; background: var(--white) url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; }
+  .place__paper .place__wall { background: url('/grain.webp') 0 0 / 200px, radial-gradient(circle, rgb(255 255 255 / 0.11) 5px, transparent 5.5px) 0 0 / 54px 54px, linear-gradient(var(--wall) calc(100% - 5.5rem), var(--ink) calc(100% - 5.5rem) calc(100% - 5.3rem), var(--floor) calc(100% - 5.3rem)); background-blend-mode: multiply, normal, normal; }
   h1 { font-size: 1rem; }
   h1 :global(.paper--chip) { font-size: clamp(1.9rem, 8.5vw, 3rem); }
   h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   .place__art { width: min(19rem, 72vw); }
   .place__art--help { width: min(9rem, 36vw); }
   .place__art--toys, .place__art--street, .place__art--test, .place__art--episodes { width: min(14rem, 54vw); }
-  .place :global(.place__note) { width: 100%; }
+  .place :global(.place__note) { width: calc(100% - 2rem); max-width: 36rem; margin-top: 1.25rem; }
 </style>

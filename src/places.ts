@@ -44,7 +44,7 @@ export const PLACES: Record<PlaceId, Place> = {
     soon: 'A small paper house for everyone. Put up a thought, answer one, or just see whose window is lit.',
   },
   help: {
-    menu: 'Help', label: 'Get help', title: 'Get help', tone: 'cream',
+    menu: 'Help', label: 'Get help', title: 'Get help', tone: 'pink',
     description: 'How to talk to a doctor, and who to call when it is too much.',
     note: 'This page is still short. The important bit is already here.',
     soon: 'How to talk to a doctor about this, what to bring, and more numbers to call.',

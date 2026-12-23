@@ -4,10 +4,11 @@ html { scroll-padding: 5rem 0 calc(var(--menu) + 1rem); }
 body { padding-bottom: var(--menu); }
 .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.6rem 0; }
+.top { position: relative; z-index: 30; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.6rem 0; }
 .top--room { position: absolute; right: 0; top: 0; z-index: 30; }
 .top__switches { display: flex; gap: 0.1rem; margin-left: auto; }
 .small .paper-button { font-size: 1rem; padding: 0.85rem 0.8rem 0.65rem; min-height: 46px; }
+@media (max-width: 379px) { .small .paper-button { font-size: 0.92rem; padding-inline: 0.65rem; } }
 .paper-button.is-on { --paper: var(--gold) !important; }
 
 .menu { position: fixed; inset: auto 0 0; z-index: 40; height: var(--menu); padding-bottom: env(safe-area-inset-bottom); }

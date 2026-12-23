@@ -10,7 +10,8 @@
 .lit-house { fill: var(--house); }
 .lit-bulb { fill: var(--bulb); }
 
-.room { position: relative; container-type: size; height: calc(100svh - var(--menu)); min-height: 36rem; overflow: hidden; isolation: isolate; }
+.room { position: relative; container-type: size; height: calc(100svh - var(--menu)); min-height: 40rem; overflow: hidden; isolation: isolate; }
+@media (min-aspect-ratio: 1 / 1) { .room { min-height: 35rem; } }
 .room > * { --u: min(100cqw / 390, 100cqh / 690); --ground: 59; }
 .room__wall { position: absolute; inset: 0; z-index: -3; background: radial-gradient(circle, rgb(255 255 255 / 0.11) 5px, transparent 5.5px) 0 0 / 54px 54px, url('/grain.webp') 0 0 / 200px, var(--wall); background-blend-mode: normal, multiply, normal; }
 .room__floor { position: absolute; inset: calc(var(--ground) * 1%) -40px -40px; z-index: -2; filter: drop-shadow(0 -3px 3px var(--shadow)); }
@@ -29,12 +30,12 @@
 .thing__art { display: block; transform-origin: 50% 100%; transition: transform 0.3s var(--spring); }
 .thing:hover .thing__art, .thing:focus-visible .thing__art, .thing button:focus-visible .thing__art { transform: scale(1.05) rotate(-1.5deg); }
 .thing__label { position: absolute; left: 50%; bottom: 0; translate: -50% 58%; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-.thing__label .paper--chip { font-size: 1.05rem; padding: 0.9rem 0.85rem 0.7rem; }
+.thing__label .paper--chip { font-size: clamp(1.05rem, calc(16.8 * var(--u)), 1.6rem); padding: 0.9rem 0.85rem 0.7rem; }
 .thing:hover .thing__label .paper--chip, .thing:focus-visible .thing__label .paper--chip { --paper: var(--gold) !important; }
 
 .room-mz { z-index: 8; pointer-events: none; }
-.room-mz__says { position: absolute; left: 50%; bottom: 91%; translate: -50% 0; width: max-content; max-width: min(15rem, 62cqw); text-align: center; z-index: 1; }
-.room-mz__says .paper--chip { font-size: 1.15rem; padding: 0.85rem 1.1rem 0.7rem; }
+.room-mz__says { position: absolute; left: 50%; bottom: 91%; translate: -50% 0; width: max-content; max-width: max(9.8rem, calc(157 * var(--u))); text-align: center; z-index: 1; }
+.room-mz__says .paper--chip { font-size: clamp(1.1rem, calc(17.6 * var(--u)), 1.7rem); padding: 0.85rem 0.9rem 0.7rem; }
 .mess__says { position: absolute; left: 0; bottom: 88%; width: max-content; max-width: min(14rem, 60cqw); z-index: 2; }
 .mess__says .paper--chip { font-size: 1.1rem; }
 .thing .is-poked .thing__art { animation: wobble 0.6s; }
@@ -47,7 +48,7 @@
 .lights__glow { opacity: var(--glow); }
 
 /* ---- tall ---- */
-.prop--lights { --x: 50; --y: 18; --w: 410; }
+.prop--lights { --x: 50; --y: 18; --w: 410; min-width: 104cqw; }
 .thing--street { --x: 21; --y: 35; --w: 140; }
 .thing--tips { --x: 71; --y: 32; --w: 212; }
 .thing--episodes { --x: 18; --y: 55; --w: 112; }
@@ -61,14 +62,19 @@
 .prop--trousers, .prop--mug, .prop--poster { display: none; }
 .prop--sock { --x: 57; --y: 97; --w: 32; z-index: 9; }
 
+@container (max-width: 379px) {
+  .room__name .paper--chip { font-size: 1.2rem; padding-inline: 0.8rem; }
+  .room__name .paper--chip + .paper--chip { font-size: 1.19rem; margin-top: -0.1rem; }
+}
+
 /* ---- wide ---- */
 @container (min-aspect-ratio: 1 / 1) {
   .room > * { --u: min(100cqw / 1300, 100cqh / 740); --ground: 66; }
   .room__name .paper--chip { font-size: 2.1rem; }
-  .thing__label .paper--chip { font-size: 1.3rem; }
-  .room-mz__says .paper--chip { font-size: 1.4rem; }
+  .thing__label .paper--chip { font-size: clamp(1.1rem, calc(19 * var(--u)), 1.8rem); }
+  .room-mz__says .paper--chip { font-size: clamp(1.15rem, calc(21 * var(--u)), 2rem); }
   .lights + .lights { display: block; }
-  .prop--lights { --x: 50; --y: 13; --w: 1320; min-width: 104cqw; }
+  .prop--lights { --x: 50; --y: 13; --w: 1320; }
   .thing--street { --x: 14; --y: 47; --w: 205; }
   .prop--poster { display: block; --x: 28; --y: 41; --w: 92; }
   .thing--tips { --x: 46; --y: 34; --w: 320; }
@@ -79,7 +85,7 @@
   .thing--test .thing__label { bottom: 24%; }
   .prop--rug { --x: 47; --y: 95; --w: 430; }
   .room-mz { --x: 47; --y: 92; --w: 225; }
-  .room-mz__says { left: 86%; bottom: 74%; translate: 0 0; max-width: 17rem; }
+  .room-mz__says { left: 86%; bottom: 74%; translate: 0 0; max-width: calc(270 * var(--u)); }
   .thing--mess { --x: 28; --y: 97; --w: 190; }
   .thing--toys { --x: 63; --y: 96; --w: 170; }
   .prop--trousers { display: block; --x: 7; --y: 95; --w: 95; z-index: 9; }
