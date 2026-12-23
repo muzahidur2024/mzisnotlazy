@@ -1,0 +1,44 @@
+/* What is around every page: the switches, the bottom menu, and the paper that opens. */
+:root { --menu: calc(4.25rem + env(safe-area-inset-bottom)); }
+html { scroll-padding: 5rem 0 calc(var(--menu) + 1rem); }
+body { padding-bottom: var(--menu); }
+.hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { position: relative; z-index: 30; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.6rem 0; }
+.top--room { position: absolute; right: 0; top: 0; z-index: 30; }
+.top__switches { display: flex; gap: 0.1rem; margin-left: auto; }
+.small .paper-button { font-size: 1rem; padding: 0.85rem 0.8rem 0.65rem; min-height: 46px; }
+@media (max-width: 379px) { .small .paper-button { font-size: 0.92rem; padding-inline: 0.65rem; } }
+.paper-button.is-on { --paper: var(--gold) !important; }
+
+.menu { position: fixed; inset: auto 0 0; z-index: 40; height: var(--menu); padding-bottom: env(safe-area-inset-bottom); }
+.menu__paper { position: absolute; inset: -0.4rem -1rem -2rem; z-index: -1; filter: drop-shadow(0 -2px 3px var(--shadow)); }
+.menu__paper span { position: absolute; inset: 0; background: var(--white) url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; }
+.menu ul { list-style: none; margin: 0; padding: 0; }
+.menu > ul { display: flex; justify-content: center; height: 100%; max-width: 44rem; margin: 0 auto; padding: 0 0.25rem; }
+.menu > ul li { flex: 1; display: flex; }
+.menu > ul a, .menu > ul button { flex: 1; display: grid; justify-items: center; align-content: center; gap: 0.1rem; min-width: 0; border: 0; padding: 0.3rem 0 0; background: none; color: var(--ink); font: 800 1rem/1.1 'Grandstander', sans-serif; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu svg { width: 1.9rem; height: 1.9rem; overflow: visible; transition: transform 0.25s var(--spring); }
+.menu a:hover svg, .menu button:hover svg { transform: translateY(-3px) rotate(-5deg); }
+.menu > ul [aria-current], .menu > ul .here { text-decoration: underline 4px var(--pink); text-underline-offset: 4px; }
+.menu > ul a:focus-visible, .menu > ul button:focus-visible { outline-offset: -6px; box-shadow: none; outline-color: var(--ink); }
+
+.more-places { position: fixed; inset: auto 0.75rem calc(var(--menu) + 0.6rem) auto; margin: 0; border: 0; padding: 0.5rem; background: none; overflow: visible; }
+.more-places .paper--card { padding: 1rem 1.25rem; }
+.more-places a { display: flex; align-items: center; min-height: 48px; padding: 0 0.5rem; font-weight: 800; font-size: 1.25rem; }
+@media (min-width: 46rem) { .more-places { right: calc(50% - 22rem); } }
+
+/* ---- opening a place: unfold, then rip ---- */
+.unfold { position: fixed; inset: 0; z-index: 90; background: var(--arrive) url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; box-shadow: 0 0 0 10px var(--white), 6px 14px 18px 8px var(--shadow); will-change: transform; }
+.rip { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; visibility: hidden; }
+.rip__half { position: absolute; inset: 0 -4%; will-change: transform; }
+.rip__half span { position: absolute; inset: 0; background: var(--white) url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; }
+.rip__half span + span { background-color: var(--arrive, var(--gold)); }
+:root[data-arrive] .rip { animation: rip-shown 0.72s both; }
+:root[data-arrive] .rip__half--left { transform-origin: 20% 100%; animation: rip-left 0.6s 0.1s cubic-bezier(0.6, 0, 0.8, 0.5) both; }
+:root[data-arrive] .rip__half--right { transform-origin: 80% 100%; animation: rip-right 0.6s 0.1s cubic-bezier(0.6, 0, 0.8, 0.5) both; }
+@keyframes rip-shown { from, 99% { visibility: visible; } to { visibility: hidden; } }
+@keyframes rip-left { 25% { transform: translateX(-9px) rotate(-0.6deg); } to { transform: translateX(-62%) rotate(-7deg); } }
+@keyframes rip-right { 25% { transform: translateX(9px) rotate(0.6deg); } to { transform: translateX(62%) rotate(7deg); } }
+
+@media print { .top, .menu, .rip { display: none; } body { padding: 0; } }

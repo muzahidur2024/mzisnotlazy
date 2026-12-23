@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import { Paper, PaperButton } from '../paper/Paper';
+import { Sticker } from '../paper/Sticker';
+import { TONES, type Tone } from '../paper/tones';
+import { Bulb, BULB_BOX, Mess, MESS_BOX, Task, TASK_BOX } from '../art/creatures';
+
+const tones = Object.keys(TONES) as Tone[];
+---
+<Base title="Paper kit" description="Every paper piece the site is built from." hidden>
+  <div class="kit">
+    <h1>
+      <Paper as="span" shape="chip" seed="the paper" tone="ink">The paper</Paper>
+      <Paper as="span" shape="chip" seed="kit" tone="pink">kit</Paper>
+    </h1>
+
+    <p class="more"><a href="/kit/mz">Meet live MZ</a></p>
+
+    <section>
+      <h2>Chips</h2>
+      <div class="row">
+        {tones.map((tone) => <Paper as="span" shape="chip" seed={`chip ${tone}`} tone={tone}>{tone}</Paper>)}
+      </div>
+      <div class="row big">
+        <Paper as="span" shape="chip" seed="STARTING: EASY" tone="gold">STARTING: EASY</Paper>
+        <Paper as="span" shape="chip" seed="FINISHING?" tone="pink">FINISHING?</Paper>
+      </div>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <div class="row">
+        <PaperButton seed="Start for 5 minutes" tone="gold">Start for 5 minutes</PaperButton>
+        <PaperButton seed="Not today" tone="cream">Not today</PaperButton>
+        <PaperButton seed="Go home" tone="aqua" href="/">Go to his room</PaperButton>
+        <PaperButton seed="Too tired" tone="purple" disabled>Can’t press this</PaperButton>
+      </div>
+    </section>
+
+    <section>
+      <h2>Stickers</h2>
+      <div class="scene">
+        <div class="mess"><Sticker viewBox={MESS_BOX} label="The MESS, a smiling pile of laundry" tilt={-2}><Mess /></Sticker></div>
+        <div class="bulb"><Sticker viewBox={BULB_BOX} label="An idea bulb, waving" tilt={6}><Bulb /></Sticker></div>
+        <div class="task"><Sticker viewBox={TASK_BOX} label="The TASK, staring" rim={10} tilt={-5}><Task /></Sticker></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Cards</h2>
+      <div class="cards">
+        <Paper seed="card one" tone="gold" tilt={-1.5}><h3>One small thing</h3><p>Not the whole kitchen. One cup.</p></Paper>
+        <Paper seed="card two" tone="night" tilt={1}><h3>2 a.m. thoughts</h3><p>They sound true. They’re mostly tired.</p></Paper>
+        <Paper seed="card three" tone="aqua" tilt={-0.5}><h3>Leave it out</h3><p>If he can’t see it, it doesn’t exist.</p></Paper>
+      </div>
+    </section>
+
+    <section>
+      <h2>Sheet</h2>
+      <Paper seed="sheet" shape="sheet" tone="cream">
+        <h3>A page from a notepad</h3>
+        <p>Long reading goes on cream paper with dark ink. The lines stay short and the words stay plain, because nobody is reading this at their best.</p>
+        <p>If you lose your place, that’s fine. It’ll still be here.</p>
+      </Paper>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .kit { max-width: 62rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { font-size: 1rem; }
+  h1 :global(.paper--chip) { font-size: clamp(2rem, 9vw, 3.5rem); }
+  h1 :global(.paper--chip + .paper--chip) { margin-left: -0.5rem; }
+  .more { margin-top: 1.5rem; }
+  section { margin-top: 3rem; }
+  h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+  h3 { font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; }
+  .big { margin-top: 1rem; }
+  .big :global(.paper--chip) { font-size: clamp(1.6rem, 7vw, 2.75rem); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1.5rem; }
+  /* A flat paper floor, so the white rims have something to stand out against. */
+  .scene { display: flex; align-items: flex-end; justify-content: center; gap: 5%; margin-inline: -1.25rem; padding: 3rem 1.25rem 2rem; background: url('/grain.webp') 0 0 / 200px, linear-gradient(#6fc8f5 70%, #0fa892 70%); background-blend-mode: multiply; }
+  .mess { width: 42%; max-width: 19rem; }
+  .bulb { width: 24%; max-width: 11rem; }
+  .task { width: 18%; max-width: 8rem; }
+</style>

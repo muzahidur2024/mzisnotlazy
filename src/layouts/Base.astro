@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import '../styles/frame.css';
+import { MenuIcon } from '../room/RoomArt';
+import { timeOfDay } from '../lib/daytime';
+import { Paper, PaperButton } from '../paper/Paper';
+import { ripPolygon, tearPolygon } from '../paper/tear';
+import { TONES } from '../paper/tones';
+import { MENU, MORE, PLACES } from '../places';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Keep a page out of Google, such as the kit. */
+  hidden?: boolean;
+  /** The room itself: no way back needed, because this is it. */
+  room?: boolean;
+}
+const { title, description, hidden = false, room = false } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (path: string) => (here === path ? 'page' : undefined);
+const inMore = MORE.some((id) => here === `/${id}`);
+
+// Runs before first paint, so Calm mode never flashes movement and the light is right straight away.
+const early = `(() => {
+  const root = document.documentElement;
+  const time = ${timeOfDay.toString()};
+  root.dataset.time = time(new Date().getHours());
+  try {
+    if (localStorage.getItem('calm') === '1') root.dataset.calm = '';
+    if (localStorage.getItem('sound') === '1') root.dataset.sound = '';
+    const arrive = JSON.parse(sessionStorage.getItem('arrive') || 'null');
+    sessionStorage.removeItem('arrive');
+    if (arrive && Date.now() - arrive.at < 8000) { root.style.setProperty('--arrive', arrive.paper); root.dataset.arrive = ''; }
+    else if (!sessionStorage.getItem('been')) root.dataset.first = '';
+    sessionStorage.setItem('been', '1');
+  } catch {}
+})();`;
+---
+<!doctype html>
+<html lang="en" data-time="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F2E8D9" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline set:html={early} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class:list={['top', { 'top--room': room }]}>
+      {!room && <div class="small"><PaperButton seed="to the room" tone="gold" href="/" opens="gold">MZ’s room</PaperButton></div>}
+      <div class="top__switches small">
+        <PaperButton seed="calm switch" tone="white" id="calm" pressed={false} tilt={-1}>Calm<span class="hush"> mode:</span><span aria-hidden="true">: </span><span data-state>off</span></PaperButton>
+        <PaperButton seed="sound switch" tone="white" id="sound" pressed={false} tilt={1}>Sound: <span data-state>off</span></PaperButton>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-foot">Stories and tricks, not medical advice.</footer>
+
+    <nav class="menu" aria-label="Menu">
+      <span class="menu__paper" aria-hidden="true"><span style={`clip-path:${tearPolygon({ seed: 9, shape: 'sheet', depth: 7 })}`} /></span>
+      <ul>
+        {MENU.map((id) => (
+          <li><a href={`/${id}`} data-open={TONES[PLACES[id].tone].paper} aria-current={current(`/${id}`)}><MenuIcon name={id} />{PLACES[id].menu}</a></li>
+        ))}
+        <li><button type="button" popovertarget="more" class:list={{ here: inMore }}><MenuIcon name="more" />More</button></li>
+      </ul>
+      <div id="more" popover class="more-places">
+        <Paper seed="more places" tone="cream" tilt={-1}>
+          <ul>
+            <li><a href="/" data-open={TONES.gold.paper} aria-current={current('/')}>MZ’s room</a></li>
+            {MORE.map((id) => <li><a href={`/${id}`} data-open={TONES[PLACES[id].tone].paper} aria-current={current(`/${id}`)}>{PLACES[id].menu}</a></li>)}
+          </ul>
+        </Paper>
+      </div>
+    </nav>
+
+    <div class="rip" aria-hidden="true">
+      {(['left', 'right'] as const).map((half) => (
+        <span class={`rip__half rip__half--${half}`}>
+          <span style={`clip-path:${ripPolygon(half, 5)}`} />
+          <span style={`clip-path:${ripPolygon(half, 5, 11)}`} />
+        </span>
+      ))}
+    </div>
+  </body>
+</html>
+
+<script>
+  import { isCalm, onCalmChange, setCalm } from '../lib/calm';
+  import { timeOfDay } from '../lib/daytime';
+  import { openWithPaper } from '../lib/opening';
+  import { isSoundOn, play, setSound } from '../lib/sound';
+
+  const flip = (id: string, on: boolean) => {
+    const button = document.getElementById(id)!;
+    button.setAttribute('aria-pressed', String(on));
+    button.classList.toggle('is-on', on);
+    button.querySelector('[data-state]')!.textContent = on ? 'on' : 'off';
+  };
+  document.getElementById('calm')!.addEventListener('click', () => setCalm(!isCalm()));
+  onCalmChange((on) => flip('calm', on));
+  flip('calm', isCalm());
+
+  document.getElementById('sound')!.addEventListener('click', () => {
+    setSound(!isSoundOn());
+    flip('sound', isSoundOn());
+    play('pop');
+  });
+  flip('sound', isSoundOn());
+
+  // Someone may leave this open all evening.
+  setInterval(() => { document.documentElement.dataset.time = timeOfDay(new Date().getHours()); }, 60_000);
+  openWithPaper();
+</script>
