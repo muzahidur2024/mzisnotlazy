@@ -18,7 +18,7 @@ export function Sticker({ children, viewBox, label, rim = 13, edge, tilt = 0, cl
   const grain = useId();
   return (
     <svg
-      className={`sticker ${className}`}
+      className={`sticker ${edge ? 'sticker--torn' : ''} ${className}`}
       viewBox={viewBox}
       style={{ rotate: `${tilt}deg` }}
       role={label ? 'img' : undefined}
@@ -26,7 +26,16 @@ export function Sticker({ children, viewBox, label, rim = 13, edge, tilt = 0, cl
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      {edge ? <path d={edge} fill="#FFFDF6" /> : <g className="sticker__rim" style={{ strokeWidth: rim }}>{children}</g>}
+      {edge ? (
+        <>
+          {/* Flat see-through layers instead of a blur, which is slow to redraw when the paper moves. */}
+          <g fill="#2A1A10" stroke="#2A1A10" strokeLinejoin="round">
+            <path d={edge} transform="translate(2.5 5)" opacity={0.1} strokeWidth={5} />
+            <path d={edge} transform="translate(2 4)" opacity={0.2} strokeWidth={1} />
+          </g>
+          <path d={edge} fill="#FFFDF6" />
+        </>
+      ) : <g className="sticker__rim" style={{ strokeWidth: rim }}>{children}</g>}
       <g>{children}</g>
       {edge && (
         <>

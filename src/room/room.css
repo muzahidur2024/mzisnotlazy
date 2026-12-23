@@ -14,7 +14,7 @@
 @media (min-aspect-ratio: 1 / 1) { .room { min-height: 35rem; } }
 .room > * { --u: min(100cqw / 390, 100cqh / 690); --ground: 59; }
 .room__wall { position: absolute; inset: 0; z-index: -3; background: radial-gradient(circle, rgb(255 255 255 / 0.11) 5px, transparent 5.5px) 0 0 / 54px 54px, url('/grain.webp') 0 0 / 200px, var(--wall); background-blend-mode: normal, multiply, normal; }
-.room__floor { position: absolute; inset: calc(var(--ground) * 1%) -40px -40px; z-index: -2; filter: drop-shadow(0 -3px 3px var(--shadow)); }
+.room__floor { position: absolute; inset: calc(var(--ground) * 1%) -40px -40px; z-index: -2; }
 .room__floor span { position: absolute; inset: 0; background: var(--white) url('/grain.webp') 0 0 / 200px; background-blend-mode: multiply; }
 .room__floor span + span { background-color: var(--floor); }
 

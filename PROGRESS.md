@@ -4,6 +4,16 @@
 
 (Nothing yet.)
 
+## 24 December 2026, step 3: The room. Done. Now at STOP 1.
+
+- **Works now:** the front page is MZ's room. It has day, evening and night, by the visitor's own clock. Seven things open a place: the paper unfolds, then rips open. Poke MZ or the laundry and they answer. Every page has the bottom menu, Calm mode and a sound switch.
+- **Checked:** 74 unit tests and 76 browser tests pass, covering tap, keyboard and menu for every place. The room is under 0.7 MB. On a computer slowed 4 times, at most 4 in 299 frames were late. Pictures are in `progress/step-03/`.
+- **Not checked:** a real phone, or how the sounds sound to a person.
+- **Not built yet:** the seven places are "not yet" notes. Get help already says to call local emergency services and links to Find A Helpline. I could only confirm that site through search, so open it once yourself.
+- **Choices:** the menu has a sixth button, More, for Episodes and Calm corner, so every place is in it. I wrote the laundry's lines and the "not yet" notes, so change any that sound wrong.
+- **For the next session:** places are in `src/places.ts`. When one is built, give it its own page and take it out of `src/pages/[place].astro`. After changing room art, run `node scripts/bake-rims.mjs`. No blurred shadows on things that move: they made the room jerky.
+- **Needed from the owner:** (1) Look at the room and say OK for STOP 1. (2) The nightly computer can't open outside websites, so it can't check sources for the notepads or the test. In the cloud environment's settings, under Network access, add to Allowed domains: `www.hcp.med.harvard.edu`, `www.nhs.uk`, `www.cdc.gov`, `chadd.org`, `findahelpline.com`. Leave "Allow package managers" ticked.
+
 ## 23 December 2026, step 2: Live MZ. Done.
 
 - **Works now:** MZ is alive on `/kit/mz`. He has all 9 moods, breathes, blinks, sits and stands. His eyes and pink thread follow a mouse, a finger or the keyboard. Tap him and he answers in words.
