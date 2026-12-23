@@ -34,7 +34,6 @@ const tones = Object.keys(TONES) as Tone[];
         <PaperButton seed="Not today" tone="cream">Not today</PaperButton>
         <PaperButton seed="Go home" tone="aqua" href="/">Go to his room</PaperButton>
         <PaperButton seed="Too tired" tone="purple" disabled>Can’t press this</PaperButton>
-        <PaperButton seed="Calm mode" tone="white" id="calm" pressed={false}>Calm mode: off</PaperButton>
       </div>
     </section>
 
@@ -86,16 +85,3 @@ const tones = Object.keys(TONES) as Tone[];
   .bulb { width: 24%; max-width: 11rem; }
   .task { width: 18%; max-width: 8rem; }
 </style>
-
-<script>
-  import { isCalm, onCalmChange, setCalm } from '../lib/calm';
-  const button = document.querySelector<HTMLButtonElement>('#calm')!;
-  const label = button.querySelector('.paper__content')!;
-  const show = (on: boolean) => {
-    button.setAttribute('aria-pressed', String(on));
-    label.textContent = `Calm mode: ${on ? 'on' : 'off'}`;
-  };
-  button.addEventListener('click', () => setCalm(!isCalm()));
-  onCalmChange(show);
-  show(isCalm());
-</script>

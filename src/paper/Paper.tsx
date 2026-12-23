@@ -57,10 +57,12 @@ interface PaperButtonProps {
   disabled?: boolean;
   pressed?: boolean;
   id?: string;
+  /** A link into another place: that place unfolds from this button, in its own paper. */
+  opens?: Tone;
 }
 
 /** A torn chip you can press. A link when it has `href`, otherwise a button. */
-export function PaperButton({ children, tone = 'gold', seed, tilt, href, type = 'button', onClick, disabled, pressed, id }: PaperButtonProps) {
+export function PaperButton({ children, tone = 'gold', seed, tilt, href, type = 'button', onClick, disabled, pressed, id, opens }: PaperButtonProps) {
   const shared = { id, className: 'paper paper--chip paper-button', style: look(tone, seed, 'chip', tilt) };
   const inside = (
     <>
@@ -69,7 +71,7 @@ export function PaperButton({ children, tone = 'gold', seed, tilt, href, type = 
     </>
   );
   return href ? (
-    <a {...shared} href={href}>{inside}</a>
+    <a {...shared} href={href} data-open={opens && TONES[opens].paper}>{inside}</a>
   ) : (
     <button {...shared} type={type} onClick={onClick} disabled={disabled} aria-pressed={pressed}>{inside}</button>
   );

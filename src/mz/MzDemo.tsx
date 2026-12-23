@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { isCalm, onCalmChange, setCalm } from '../lib/calm';
+import { useState } from 'react';
 import { Paper, PaperButton } from '../paper/Paper';
 import { MOOD_LIST, MOODS, type Mood } from './moods';
 import { Mz } from './Mz';
@@ -9,8 +8,6 @@ export function MzDemo() {
   const [mood, setMood] = useState<Mood>('understood');
   const [pose, setPose] = useState<'sit' | 'stand'>('sit');
   const [says, setSays] = useState('Poke me. Or don’t. I’ll be here.');
-  const [calm, showCalm] = useState(false);
-  useEffect(() => { showCalm(isCalm()); return onCalmChange(showCalm); }, []);
 
   return (
     <div className="mz-demo">
@@ -27,7 +24,6 @@ export function MzDemo() {
       </div>
       <div className="mz-demo__row">
         <PaperButton seed="pose" tone="purple" onClick={() => setPose(pose === 'sit' ? 'stand' : 'sit')}>{pose === 'sit' ? 'Stand up' : 'Sit down'}</PaperButton>
-        <PaperButton seed="calm mz" tone="aqua" pressed={calm} onClick={() => setCalm(!calm)}>{`Calm mode: ${calm ? 'on' : 'off'}`}</PaperButton>
       </div>
     </div>
   );

@@ -74,3 +74,19 @@ export function tearPolygon({ seed, shape = 'chip', inset = 0, depth = 4 }: Tear
     ...side(down).map((p, i) => `${p.bite}px ${xBack(i, p.along, p.bite)}`),
   ].join(', ')})`;
 }
+
+/**
+ * One half of a page ripped down the middle. Both halves share the same line.
+ * `back` pulls the edge away from the rip, so a white half can show behind a coloured one.
+ */
+export function ripPolygon(half: 'left' | 'right', seed: number, back = 0): string {
+  const rnd = random(seed);
+  const rough = random(seed + back + (half === 'left' ? 1 : 2));
+  const steps = 44;
+  const line = Array.from({ length: steps + 1 }, (_, i) => {
+    const middle = Math.sin(i * 0.45 + seed) * 16 + (rnd() - 0.5) * 16;
+    const edge = back ? (back + (rough() - 0.5) * back) * (half === 'left' ? -1 : 1) : 0;
+    return `calc(50% + ${(middle + edge).toFixed(1)}px) ${((i / steps) * 100).toFixed(2)}%`;
+  });
+  return half === 'left' ? `polygon(0 0, ${line.join(', ')}, 0 100%)` : `polygon(100% 0, ${line.join(', ')}, 100% 100%)`;
+}

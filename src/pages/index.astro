@@ -1,28 +1,83 @@
 ---
+import '../mz/mz.css';
+import '../room/room.css';
 import Base from '../layouts/Base.astro';
 import { Paper } from '../paper/Paper';
 import { Sticker } from '../paper/Sticker';
-import { Mess, MESS_BOX } from '../art/creatures';
+import { tearPolygon } from '../paper/tear';
+import { TONES } from '../paper/tones';
+import { PLACES, type PlaceId } from '../places';
+import { RoomMz } from '../room/RoomMz';
+import { Lights, OBJECTS, PROPS } from '../room/RoomArt';
+import { ROOM_RIMS } from '../room/rims';
+
+// Depth: how far it shifts when you move. The wall hardly does, the front does the most.
+const BEHIND: [PlaceId, number][] = [['street', 0.25], ['tips', 0.35], ['episodes', 0.4], ['calm', 0.6]];
+const INFRONT: [PlaceId, number][] = [['test', 0.7], ['help', 0.3], ['toys', 1.25]];
 ---
-<Base title="MZ's Room" description="A cosy paper room for adults with ADHD. MZ is still tidying up.">
-  <div class="soon">
-    <h1>
-      <Paper as="span" shape="chip" seed="mz room" tone="purple">MZ’s Room</Paper>
-      <Paper as="span" shape="chip" seed="not ready" tone="gold">isn’t ready yet.</Paper>
-    </h1>
-    <div class="soon__mess">
-      <Sticker viewBox={MESS_BOX} label="A smiling pile of laundry"><Mess /></Sticker>
+<Base title="MZ's Room" description="A cosy paper room for adults with ADHD. Printable tips, small tools, and somewhere that gets it." room>
+  <div class="room">
+    <div class="room__wall" aria-hidden="true"></div>
+    <div class="room__floor" data-depth="0.5" aria-hidden="true">
+      <span style={`clip-path:${tearPolygon({ seed: 3, shape: 'sheet', depth: 8 })}`}></span>
+      <span style={`clip-path:${tearPolygon({ seed: 4, shape: 'sheet', inset: 7, depth: 5 })}`}></span>
     </div>
-    <Paper seed="he is tidying" tone="cream" className="soon__note">
-      <p>He said he’d tidy up first. That was a while ago.</p>
-    </Paper>
+    <h1 class="room__name">
+      <Paper as="span" shape="chip" seed="MZ’s Room" tone="ink" tilt={-1.5}>MZ’s Room</Paper>
+      <Paper as="span" shape="chip" seed="for adults with ADHD" tone="pink" tilt={0.8}>for adults with ADHD</Paper>
+    </h1>
+
+    <div class="prop prop--lights" data-depth="0.2"><Lights /><Lights /><Lights /></div>
+    <div class="prop prop--poster" data-depth="0.2"><Sticker viewBox={PROPS.poster.box} edge={ROOM_RIMS.poster} tilt={3}><PROPS.poster.Art /></Sticker></div>
+    <div class="prop prop--rug" data-depth="0.75" aria-hidden="true"><span></span></div>
+
+    {[...BEHIND, null, ...INFRONT].map((item) => {
+      if (!item) return (
+        <div class="room-mz" data-depth="1"><RoomMz client:load /></div>
+      );
+      const [id, depth] = item;
+      const { box, Art } = OBJECTS[id];
+      return (
+        <a class={`thing thing--${id}`} href={`/${id}`} data-open={TONES[PLACES[id].tone].paper} data-depth={depth}>
+          <span class="thing__art"><Sticker viewBox={box} edge={ROOM_RIMS[id]}><Art /></Sticker></span>
+          <span class="thing__label"><Paper as="span" shape="chip" seed={PLACES[id].label} tone="cream">{PLACES[id].label}</Paper></span>
+        </a>
+      );
+    })}
+
+    <div class="prop prop--trousers" data-depth="1.1"><Sticker viewBox={PROPS.trousers.box} edge={ROOM_RIMS.trousers} tilt={-24}><PROPS.trousers.Art /></Sticker></div>
+    <div class="prop prop--sock" data-depth="1.3"><Sticker viewBox={PROPS.sock.box} edge={ROOM_RIMS.sock} tilt={70}><PROPS.sock.Art /></Sticker></div>
+    <div class="prop prop--mug" data-depth="1.1"><Sticker viewBox={PROPS.mug.box} edge={ROOM_RIMS.mug}><PROPS.mug.Art /></Sticker></div>
+
+    <div class="thing thing--mess" data-depth="1.3">
+      <button type="button" id="mess" aria-label="Poke the pile of laundry"><span class="thing__art"><Sticker viewBox={PROPS.mess.box} edge={ROOM_RIMS.mess}><PROPS.mess.Art /></Sticker></span></button>
+      <span class="mess__says" role="status"></span>
+    </div>
+    <template id="mess-chip"><Paper as="span" shape="chip" seed="mess says" tone="purple" tilt={2}>…</Paper></template>
   </div>
 </Base>
 
-<style>
-  .soon { min-height: 85dvh; display: grid; place-content: center; justify-items: center; gap: 2rem; padding: 2rem 1.25rem; text-align: center; }
-  h1 { font-size: 1rem; display: grid; justify-items: center; }
-  h1 :global(.paper--chip) { font-size: clamp(2rem, 9vw, 3.25rem); }
-  h1 :global(.paper--chip + .paper--chip) { margin-top: -0.5rem; }
-  .soon__mess { width: min(17rem, 70vw); }
-</style>
+<script>
+  import { play } from '../lib/sound';
+  import { shiftWithPointer } from '../room/depth';
+
+  shiftWithPointer(document.querySelector('.room')!);
+
+  // The laundry has opinions.
+  const LINES = ['There’s a chair under me. I think.', 'I’m not mess. I’m a system.', 'Found the other sock! Lost it again.', 'Tomorrow, right? You said tomorrow.', 'Take one shirt. Just one. I dare you.'];
+  const mess = document.querySelector<HTMLButtonElement>('#mess')!;
+  const says = document.querySelector('.mess__says')!;
+  const chip = document.querySelector<HTMLTemplateElement>('#mess-chip')!;
+  let pokes = 0;
+  let quiet = 0;
+  mess.addEventListener('click', () => {
+    if (!says.childElementCount) says.append(chip.content.cloneNode(true));
+    says.querySelector('.paper__content')!.textContent = LINES[pokes++ % LINES.length]!;
+    play('squeak');
+    mess.classList.remove('is-poked');
+    void mess.offsetWidth;
+    mess.classList.add('is-poked');
+    clearTimeout(quiet);
+    quiet = window.setTimeout(() => says.replaceChildren(), 6000);
+  });
+</script>

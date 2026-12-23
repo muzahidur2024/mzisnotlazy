@@ -30,7 +30,8 @@ p { margin: 0 0 0.75em; text-wrap: pretty; }
 p:last-child { margin-bottom: 0; }
 a { color: inherit; text-underline-offset: 0.18em; }
 
-:focus-visible { outline: 4px solid var(--purple); outline-offset: 4px; border-radius: 4px; }
+/* White, then ink: one of them shows up on any paper. */
+:focus-visible { outline: 4px solid var(--white); outline-offset: 0; box-shadow: 0 0 0 8px var(--ink); border-radius: 4px; }
 
 .skip { position: absolute; left: 1rem; top: -5rem; background: var(--ink); color: var(--white); padding: 0.75rem 1rem; z-index: 10; }
 .skip:focus { top: 1rem; }

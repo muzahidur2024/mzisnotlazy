@@ -1,6 +1,6 @@
 /**
- * Bakes the torn white sticker edge around MZ into plain paths: src/mz/rims.ts.
- * Run again after changing his drawing: node scripts/bake-rims.mjs
+ * Bakes the torn white sticker edges around MZ and the things in his room into
+ * plain paths: src/mz/rims.ts and src/room/rims.ts. Run again after changing a drawing: node scripts/bake-rims.mjs
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -15,12 +15,13 @@ if (!existsSync(OUT)) write(Object.fromEntries(NAMES.map((n) => [n, ''])));
 
 const vite = await createServer({ configFile: false, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { Head, BODIES } = await vite.ssrLoadModule('/src/mz/MzArt.tsx');
+const { OBJECTS, PROPS } = await vite.ssrLoadModule('/src/room/RoomArt.tsx');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const page = await browser.newPage();
 
 /** Runs in the browser: draw, widen, roughen, then trace the outside edge. */
-async function trace({ art, rim, rough, seed }) {
-  const S = 4, X = -130, Y = -240, W = 260, H = 390;
+async function trace({ art, rim, rough, seed, area }) {
+  const S = 4, [X, Y, W, H] = area;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${X} ${Y} ${W} ${H}" width="${W * S}" height="${H * S}">${art}</svg>`;
   const img = new Image();
   img.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
@@ -79,9 +80,17 @@ const rims = {};
 for (const [seed, name] of NAMES.entries()) {
   const [pose, arms] = name.split('-');
   const art = renderToStaticMarkup(name === 'head' ? h(Head) : h('g', null, BODIES[pose][arms].back, BODIES[pose][arms].front));
-  rims[name] = await page.evaluate(trace, { art, rim: name === 'head' ? 6 : 5.2, rough: 3, seed });
+  rims[name] = await page.evaluate(trace, { art, rim: name === 'head' ? 6 : 5.2, rough: 3, seed, area: [-130, -240, 260, 390] });
   console.log(name, rims[name].length, 'characters');
 }
 write(rims);
+
+const things = {};
+for (const [i, [name, { box, Art }]] of Object.entries({ ...OBJECTS, ...PROPS }).entries()) {
+  const [x, y, w, h_] = box.split(' ').map(Number);
+  things[name] = await page.evaluate(trace, { art: renderToStaticMarkup(h(Art)), rim: 6, rough: 3, seed: i + 20, area: [x - 12, y - 12, w + 24, h_ + 24] });
+  console.log(name, things[name].length, 'characters');
+}
+writeFileSync('src/room/rims.ts', `// Made by scripts/bake-rims.mjs. Don't edit by hand.\nexport const ROOM_RIMS = ${JSON.stringify(things, null, 2)} as const;\n`);
 await browser.close();
 await vite.close();
